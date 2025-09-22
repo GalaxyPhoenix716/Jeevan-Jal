@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import SplashScreen from './components/SplashScreen';
+import OnboardingScreen from './components/OnboardingScreen';
 import LoginScreen from './components/LoginScreen';
+import RegistrationScreen from './components/RegistrationScreen';
+import PhoneVerificationScreen from './components/PhoneVerificationScreen';
 import HomeDashboard from './components/HomeDashboard';
 import ReportSymptoms from './components/ReportSymptoms';
 import WaterQualityEntry from './components/WaterQualityEntry';
@@ -11,15 +14,19 @@ import SettingsScreen from './components/SettingsScreen';
 import AboutScreen from './components/AboutScreen';
 import NotificationsScreen from './components/NotificationsScreen';
 import RangerDashboard from './components/RangerDashboard';
+import ClinicDashboard from './components/ClinicDashboard';
+import MedicalDataUpload from './components/MedicalDataUpload';
+import ContactASHA from './components/ContactASHA';
 import TaskDetailScreen from './components/TaskDetailScreen';
 import TaskUpdateScreen from './components/TaskUpdateScreen';
 import TaskHistoryScreen from './components/TaskHistoryScreen';
 import HamburgerMenu from './components/HamburgerMenu';
 import { Button } from './components/ui/button';
+import { Toaster } from './components/ui/sonner';
 import { Menu } from 'lucide-react';
 
-type Screen = 'splash' | 'login' | 'home' | 'symptoms' | 'water' | 'alerts' | 'community' | 'profile' | 'settings' | 'about' | 'notifications' | 'ranger-dashboard' | 'task-detail' | 'task-update' | 'task-history';
-type UserRole = 'asha' | 'community' | 'ranger' | null;
+type Screen = 'splash' | 'onboarding' | 'login' | 'register' | 'phone-verification' | 'home' | 'symptoms' | 'water' | 'alerts' | 'community' | 'profile' | 'settings' | 'about' | 'notifications' | 'ranger-dashboard' | 'clinic-dashboard' | 'medical-upload' | 'contact-asha' | 'task-detail' | 'task-update' | 'task-history';
+type UserRole = 'asha' | 'community' | 'ranger' | 'clinic' | null;
 type AlertStatus = 'safe' | 'outbreak';
 
 export default function App() {
@@ -28,9 +35,55 @@ export default function App() {
   const [language, setLanguage] = useState('en');
   const [alertStatus, setAlertStatus] = useState<AlertStatus>('outbreak'); // Demo with outbreak alert
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
+  const [isFirstTime, setIsFirstTime] = useState(true); // Track if it's user's first time
+  const [registrationData, setRegistrationData] = useState<{
+    phone: string;
+    name: string;
+    role: string;
+  } | null>(null);
 
   const handleSplashComplete = () => {
+    // Check if user has seen onboarding before (in real app, check localStorage)
+    if (isFirstTime) {
+      setCurrentScreen('onboarding');
+    } else {
+      setCurrentScreen('login');
+    }
+  };
+
+  const handleOnboardingComplete = () => {
+    setIsFirstTime(false);
     setCurrentScreen('login');
+  };
+
+  const handleRegister = () => {
+    setCurrentScreen('register');
+  };
+
+  const handleRegistrationSubmit = (role: string, phone: string, name: string) => {
+    setRegistrationData({ role, phone, name });
+    setCurrentScreen('phone-verification');
+  };
+
+  const handlePhoneVerified = () => {
+    if (registrationData) {
+      setUserRole(registrationData.role as UserRole);
+      // Navigate to appropriate dashboard based on role
+      if (registrationData.role === 'community') {
+        setCurrentScreen('community');
+      } else if (registrationData.role === 'ranger') {
+        setCurrentScreen('ranger-dashboard');
+      } else if (registrationData.role === 'clinic') {
+        setCurrentScreen('clinic-dashboard');
+      } else {
+        setCurrentScreen('home');
+      }
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setCurrentScreen('login');
+    setRegistrationData(null);
   };
 
   const handleLogin = (role: string) => {
@@ -39,6 +92,8 @@ export default function App() {
       setCurrentScreen('community');
     } else if (role === 'ranger') {
       setCurrentScreen('ranger-dashboard');
+    } else if (role === 'clinic') {
+      setCurrentScreen('clinic-dashboard');
     } else {
       setCurrentScreen('home');
     }
@@ -56,6 +111,8 @@ export default function App() {
       setCurrentScreen('community');
     } else if (userRole === 'ranger') {
       setCurrentScreen('ranger-dashboard');
+    } else if (userRole === 'clinic') {
+      setCurrentScreen('clinic-dashboard');
     } else {
       setCurrentScreen('home');
     }
@@ -90,10 +147,41 @@ export default function App() {
       case 'splash':
         return <SplashScreen onComplete={handleSplashComplete} />;
       
+      case 'onboarding':
+        return (
+          <OnboardingScreen 
+            onComplete={handleOnboardingComplete}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+          />
+        );
+      
       case 'login':
         return (
           <LoginScreen 
             onLogin={handleLogin}
+            onRegister={handleRegister}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+          />
+        );
+      
+      case 'register':
+        return (
+          <RegistrationScreen 
+            onBack={handleBackToLogin}
+            onRegister={handleRegistrationSubmit}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+          />
+        );
+      
+      case 'phone-verification':
+        return (
+          <PhoneVerificationScreen 
+            phoneNumber={registrationData?.phone || ''}
+            onBack={handleBackToLogin}
+            onVerified={handlePhoneVerified}
             language={language}
             onLanguageChange={handleLanguageChange}
           />
@@ -108,7 +196,7 @@ export default function App() {
             alertStatus={alertStatus}
             hamburgerMenu={
               <HamburgerMenu
-                userRole={userRole as 'asha' | 'community' | 'ranger'}
+                userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                 language={language}
                 onNavigate={handleNavigation}
                 onLogout={handleLogout}
@@ -154,7 +242,7 @@ export default function App() {
             onNavigate={handleNavigation}
             hamburgerMenu={
               <HamburgerMenu
-                userRole={userRole as 'asha' | 'community' | 'ranger'}
+                userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                 language={language}
                 onNavigate={handleNavigation}
                 onLogout={handleLogout}
@@ -170,7 +258,7 @@ export default function App() {
             onBack={handleBack}
             language={language}
             onLanguageChange={handleLanguageChange}
-            userRole={userRole as 'asha' | 'community' | 'ranger'}
+            userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
           />
         );
       
@@ -209,7 +297,7 @@ export default function App() {
             onLanguageChange={handleLanguageChange}
             hamburgerMenu={
               <HamburgerMenu
-                userRole={userRole as 'asha' | 'community' | 'ranger'}
+                userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                 language={language}
                 onNavigate={handleNavigation}
                 onLogout={handleLogout}
@@ -249,6 +337,42 @@ export default function App() {
             onLanguageChange={handleLanguageChange}
           />
         );
+
+      case 'clinic-dashboard':
+        return (
+          <ClinicDashboard 
+            onNavigate={handleNavigation}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+            hamburgerMenu={
+              <HamburgerMenu
+                userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
+                language={language}
+                onNavigate={handleNavigation}
+                onLogout={handleLogout}
+                currentScreen={currentScreen}
+              />
+            }
+          />
+        );
+
+      case 'medical-upload':
+        return (
+          <MedicalDataUpload 
+            onBack={handleBack}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+          />
+        );
+
+      case 'contact-asha':
+        return (
+          <ContactASHA 
+            onBack={handleBack}
+            language={language}
+            onLanguageChange={handleLanguageChange}
+          />
+        );
       
       default:
         if (userRole === 'community') {
@@ -260,7 +384,7 @@ export default function App() {
               onNavigate={handleNavigation}
               hamburgerMenu={
                 <HamburgerMenu
-                  userRole={userRole as 'asha' | 'community' | 'ranger'}
+                  userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                   language={language}
                   onNavigate={handleNavigation}
                   onLogout={handleLogout}
@@ -277,7 +401,24 @@ export default function App() {
               onLanguageChange={handleLanguageChange}
               hamburgerMenu={
                 <HamburgerMenu
-                  userRole={userRole as 'asha' | 'community' | 'ranger'}
+                  userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
+                  language={language}
+                  onNavigate={handleNavigation}
+                  onLogout={handleLogout}
+                  currentScreen={currentScreen}
+                />
+              }
+            />
+          );
+        } else if (userRole === 'clinic') {
+          return (
+            <ClinicDashboard 
+              onNavigate={handleNavigation}
+              language={language}
+              onLanguageChange={handleLanguageChange}
+              hamburgerMenu={
+                <HamburgerMenu
+                  userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                   language={language}
                   onNavigate={handleNavigation}
                   onLogout={handleLogout}
@@ -295,7 +436,7 @@ export default function App() {
               alertStatus={alertStatus}
               hamburgerMenu={
                 <HamburgerMenu
-                  userRole={userRole as 'asha' | 'community' | 'ranger'}
+                  userRole={userRole as 'asha' | 'community' | 'ranger' | 'clinic'}
                   language={language}
                   onNavigate={handleNavigation}
                   onLogout={handleLogout}
@@ -313,6 +454,7 @@ export default function App() {
       {/* Mobile viewport meta tag simulation */}
       <div className="max-w-md mx-auto bg-white shadow-xl min-h-screen no-scrollbar overflow-y-auto">
         {renderScreen()}
+        <Toaster position="top-center" richColors />
       </div>
     </div>
   );

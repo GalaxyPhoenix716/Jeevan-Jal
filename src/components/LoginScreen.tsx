@@ -1,10 +1,14 @@
-import { Droplets, Plus, UserCheck, Building2, Users, Shield } from "lucide-react";
+import { Droplets, Plus, UserCheck, Building2, Users, Shield, Phone, Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 import LanguageToggle from "./LanguageToggle";
+import React from "react";
 
 interface LoginScreenProps {
   onLogin: (role: string) => void;
+  onRegister: () => void;
   language: string;
   onLanguageChange: (language: string) => void;
 }
@@ -18,7 +22,18 @@ const translations = {
     communityMember: "Community Member",
     ranger: "Water Ranger",
     continue: "Continue",
-    chooseHint: "Choose your role to access relevant features"
+    chooseHint: "Choose your role to access relevant features",
+    signIn: "Sign In",
+    phoneNumber: "Phone Number",
+    phonePlaceholder: "+91 XXXXX XXXXX",
+    pin: "PIN",
+    pinPlaceholder: "Enter your 4-digit PIN",
+    signInButton: "Sign In",
+    noAccount: "Don't have an account?",
+    createAccount: "Create Account",
+    forgotPin: "Forgot PIN?",
+    quickAccess: "Quick Access (Demo)",
+    or: "OR"
   },
   hi: {
     title: "जीवन जल में आपका स्वागत है",
@@ -28,7 +43,18 @@ const translations = {
     communityMember: "समुदायिक सदस्य",
     ranger: "जल रेंजर",
     continue: "जारी रखें",
-    chooseHint: "प्रासंगिक सुविधाओं तक पहुँचने के लिए अपनी भूमिका चुनें"
+    chooseHint: "प्रासंगिक सुविधाओं तक पहुँचने के लिए अपनी भूमिका चुनें",
+    signIn: "साइन इन करें",
+    phoneNumber: "फोन नंबर",
+    phonePlaceholder: "+91 XXXXX XXXXX",
+    pin: "PIN",
+    pinPlaceholder: "अपना 4-अंकीय PIN दर्ज करें",
+    signInButton: "साइन इन करें",
+    noAccount: "खाता नहीं है?",
+    createAccount: "खाता बनाएं",
+    forgotPin: "PIN भूल गए?",
+    quickAccess: "त्वरित पहुंच (डेमो)",
+    or: "या"
   },
   as: {
     title: "জীৱন জলত স্বাগতম",
@@ -38,7 +64,18 @@ const translations = {
     communityMember: "সমাজৰ সদস্য",
     ranger: "পানী ৰেঞ্জাৰ",
     continue: "অব্যাহত ৰাখক",
-    chooseHint: "প্ৰাসংগিক সুবিধাসমূহ ব্যৱহাৰৰ বাবে আপোনাৰ ভূমিকা বাছনি কৰক"
+    chooseHint: "প্ৰাসংগিক সুবিধাসমূহ ব্যৱহাৰৰ বাবে আপোনাৰ ভূমিকা বাছনি কৰক",
+    signIn: "ছাইন ইন কৰক",
+    phoneNumber: "ফোন নম্বৰ",
+    phonePlaceholder: "+91 XXXXX XXXXX",
+    pin: "PIN",
+    pinPlaceholder: "আপোনাৰ ৪-অংকৰ PIN দিয়ক",
+    signInButton: "ছাইন ইন কৰক",
+    noAccount: "একাউণ্ট নাই?",
+    createAccount: "একাউণ্ট সৃষ্টি কৰক",
+    forgotPin: "PIN পাহৰিছে?",
+    quickAccess: "দ্ৰুত প্ৰৱেশ (ডেমো)",
+    or: "বা"
   },
   lus: {
     title: "Jeevan Jal-ah lawm u che",
@@ -48,12 +85,27 @@ const translations = {
     communityMember: "Khawtlang mi",
     ranger: "Tui Ranger",
     continue: "Chhunzawm rawh",
-    chooseHint: "A kaihhnawih hman theihna atana i mawhphurhna thlang rawh"
+    chooseHint: "A kaihhnawih hman theihna atana i mawhphurhna thlang rawh",
+    signIn: "Sign in rawh",
+    phoneNumber: "Phone number",
+    phonePlaceholder: "+91 XXXXX XXXXX",
+    pin: "PIN",
+    pinPlaceholder: "I digit 4 PIN ziak rawh",
+    signInButton: "Sign in rawh",
+    noAccount: "Account nei lo em?",
+    createAccount: "Account siam rawh",
+    forgotPin: "PIN i theihnghilh em?",
+    quickAccess: "Rang takin lut theih (Demo)",
+    or: "Emaw"
   }
 };
 
-export default function LoginScreen({ onLogin, language, onLanguageChange }: LoginScreenProps) {
+export default function LoginScreen({ onLogin, onRegister, language, onLanguageChange }: LoginScreenProps) {
   const t = translations[language as keyof typeof translations] || translations.en;
+  const [showSignIn, setShowSignIn] = React.useState(false);
+  const [phoneNumber, setPhoneNumber] = React.useState("");
+  const [pin, setPin] = React.useState("");
+  const [showPin, setShowPin] = React.useState(false);
   
   const roleDescriptions = {
     en: { asha: 'Field health worker', community: 'Village resident', ranger: 'Water safety officer' },
@@ -88,6 +140,13 @@ export default function LoginScreen({ onLogin, language, onLanguageChange }: Log
     }
   ];
 
+  const handleSignIn = () => {
+    // Demo: Accept any phone/PIN combination for ASHA role
+    if (phoneNumber && pin.length === 4) {
+      onLogin('asha'); // Default to ASHA for authenticated users
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-emerald-50 to-blue-50 p-4">
       {/* Header */}
@@ -113,38 +172,167 @@ export default function LoginScreen({ onLogin, language, onLanguageChange }: Log
       {/* Welcome */}
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-gray-800 mb-2">{t.title}</h2>
-        <p className="text-lg text-gray-600 mb-8">{t.selectRole}</p>
+        {!showSignIn && <p className="text-lg text-gray-600 mb-8">{t.selectRole}</p>}
       </div>
 
-      {/* Role Selection */}
-      <div className="space-y-4 max-w-sm mx-auto">
-        {roles.map((role) => {
-          const IconComponent = role.icon;
-          return (
-            <Card 
-              key={role.id}
-              className="p-0 overflow-hidden border-2 border-gray-200 hover:border-cyan-300 transition-all cursor-pointer"
-              onClick={() => onLogin(role.id)}
-            >
+      {/* Conditional Content */}
+      {showSignIn ? (
+        /* Sign In Form */
+        <div className="max-w-sm mx-auto space-y-6">
+          <Card className="p-6">
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-semibold text-gray-800">{t.signIn}</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {/* Phone Number */}
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-cyan-600" />
+                  {t.phoneNumber}
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder={t.phonePlaceholder}
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="bg-gray-50"
+                />
+              </div>
+
+              {/* PIN */}
+              <div className="space-y-2">
+                <Label htmlFor="pin">{t.pin}</Label>
+                <div className="relative">
+                  <Input
+                    id="pin"
+                    type={showPin ? "text" : "password"}
+                    placeholder={t.pinPlaceholder}
+                    maxLength={4}
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                    className="bg-gray-50 pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3"
+                    onClick={() => setShowPin(!showPin)}
+                  >
+                    {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Sign In Button */}
               <Button 
-                className={`w-full h-20 ${role.color} text-white border-0 rounded-lg flex items-center gap-4 text-left justify-start px-6 hover:scale-[1.02] transition-transform`}
+                onClick={handleSignIn}
+                disabled={!phoneNumber || pin.length !== 4}
+                className="w-full h-12 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold"
                 size="lg"
               >
-                <IconComponent className="h-8 w-8" />
-                <div>
-                  <div className="font-semibold text-lg">{role.name}</div>
-                  <div className="text-sm text-white/80">{role.description}</div>
-                </div>
+                {t.signInButton}
               </Button>
-            </Card>
-          );
-        })}
-      </div>
 
-      {/* Bottom hint */}
-      <div className="text-center mt-12 text-gray-500">
-        <p className="text-sm">{t.chooseHint}</p>
-      </div>
+              {/* Forgot PIN */}
+              <div className="text-center">
+                <Button variant="link" className="text-cyan-600 p-0 h-auto text-sm">
+                  {t.forgotPin}
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          {/* Create Account */}
+          <div className="text-center">
+            <p className="text-sm text-gray-600 mb-2">
+              {t.noAccount}
+            </p>
+            <Button 
+              variant="outline" 
+              onClick={onRegister}
+              className="w-full border-cyan-300 text-cyan-600 hover:bg-cyan-50"
+            >
+              {t.createAccount}
+            </Button>
+          </div>
+
+          {/* Back to Role Selection */}
+          <div className="text-center">
+            <Button 
+              variant="link" 
+              onClick={() => setShowSignIn(false)}
+              className="text-gray-500 p-0 h-auto text-sm"
+            >
+              ← {t.quickAccess}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        /* Role Selection */
+        <div className="space-y-6 max-w-sm mx-auto">
+          {/* Sign In Button */}
+          <Card className="p-4">
+            <Button 
+              onClick={() => setShowSignIn(true)}
+              className="w-full h-12 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold"
+              size="lg"
+            >
+              {t.signIn}
+            </Button>
+            <div className="text-center mt-3">
+              <p className="text-sm text-gray-600">
+                {t.noAccount}{" "}
+                <Button variant="link" className="p-0 h-auto text-cyan-600" onClick={onRegister}>
+                  {t.createAccount}
+                </Button>
+              </p>
+            </div>
+          </Card>
+
+          {/* Divider */}
+          <div className="flex items-center gap-4">
+            <div className="flex-1 border-t border-gray-300"></div>
+            <span className="text-sm text-gray-500 bg-white px-3">{t.or}</span>
+            <div className="flex-1 border-t border-gray-300"></div>
+          </div>
+
+          {/* Quick Access (Demo) */}
+          <div>
+            <h3 className="text-center text-sm font-medium text-gray-700 mb-4">{t.quickAccess}</h3>
+            <div className="space-y-3">
+              {roles.map((role) => {
+                const IconComponent = role.icon;
+                return (
+                  <Card 
+                    key={role.id}
+                    className="p-0 overflow-hidden border-2 border-gray-200 hover:border-cyan-300 transition-all cursor-pointer"
+                    onClick={() => onLogin(role.id)}
+                  >
+                    <Button 
+                      className={`w-full h-16 ${role.color} text-white border-0 rounded-lg flex items-center gap-4 text-left justify-start px-4 hover:scale-[1.02] transition-transform`}
+                      size="lg"
+                    >
+                      <IconComponent className="h-6 w-6" />
+                      <div>
+                        <div className="font-semibold">{role.name}</div>
+                        <div className="text-xs text-white/80">{role.description}</div>
+                      </div>
+                    </Button>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom hint */}
+          <div className="text-center text-gray-500">
+            <p className="text-xs">{t.chooseHint}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { LogOut, Home, Stethoscope, TestTube, Megaphone, Users, Shield, Bell, Settings, User, Info, Menu } from "lucide-react";
+import { LogOut, Home, Stethoscope, TestTube, Megaphone, Users, Shield, Bell, Settings, User, Info, Menu, Building2, Upload, UserCheck } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -12,7 +12,7 @@ import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
 
 interface HamburgerMenuProps {
-  userRole: 'asha' | 'community' | 'ranger';
+  userRole: 'asha' | 'community' | 'ranger' | 'clinic';
   language: string;
   onNavigate: (screen: string) => void;
   onLogout: () => void;
@@ -34,6 +34,9 @@ const translations = {
     ashaWorker: "ASHA Worker",
     communityMember: "Community Member",
     ranger: "Water Ranger",
+    clinic: "Health Clinic",
+    uploadMedicalData: "Upload Medical Data",
+    contactASHA: "Contact ASHA",
     notifications: "Notifications",
     version: "Version 1.0",
     safeWater: "Safe Water, Healthy Community",
@@ -54,6 +57,9 @@ const translations = {
     ashaWorker: "आशा कार्यकर्ता",
     communityMember: "समुदायिक सदस्य",
     ranger: "जल रेंजर",
+    clinic: "स्वास्थ्य क्लिनिक",
+    uploadMedicalData: "चिकित्सा डेटा अपलोड करें",
+    contactASHA: "आशा से संपर्क करें",
     notifications: "सूचनाएं",
     version: "संस्करण 1.0",
     safeWater: "सुरक्षित पानी, स्वस्थ समुदाय",
@@ -74,6 +80,9 @@ const translations = {
     ashaWorker: "আশা কৰ্মী",
     communityMember: "সমাজৰ সদস্য",
     ranger: "পানী ৰেঞ্জাৰ",
+    clinic: "স্বাস্থ্য ক্লিনিক",
+    uploadMedicalData: "চিকিৎসা ডেটা আপলোড কৰক",
+    contactASHA: "আশা কৰ্মীৰ সৈতে যোগাযোগ",
     notifications: "জাননী",
     version: "সংস্কৰণ ১.০",
     safeWater: "নিৰাপদ পানী, সুস্থ সমাজ",
@@ -94,6 +103,9 @@ const translations = {
     ashaWorker: "ASHA hna thawk tu",
     communityMember: "Khawtlang mi",
     ranger: "Tui Ranger",
+    clinic: "Hriselna In",
+    uploadMedicalData: "Damilotu data upload",
+    contactASHA: "ASHA thawkte biakna",
     notifications: "Thuthang",
     version: "Version 1.0",
     safeWater: "Tui him, khawtlang hrisel",
@@ -169,6 +181,27 @@ export default function HamburgerMenu({
     }
   ];
 
+  const clinicMenuItems = [
+    {
+      id: 'clinic-dashboard',
+      title: t.dashboard,
+      icon: Home,
+      screen: 'clinic-dashboard'
+    },
+    {
+      id: 'medical-upload',
+      title: t.uploadMedicalData,
+      icon: Upload,
+      screen: 'medical-upload'
+    },
+    {
+      id: 'contact-asha',
+      title: t.contactASHA,
+      icon: UserCheck,
+      screen: 'contact-asha'
+    }
+  ];
+
   const secondaryMenuItems = [
     {
       id: 'profile',
@@ -192,7 +225,8 @@ export default function HamburgerMenu({
 
   const menuItems = userRole === 'asha' ? ashaMenuItems : 
                    userRole === 'community' ? communityMenuItems : 
-                   rangerMenuItems;
+                   userRole === 'ranger' ? rangerMenuItems :
+                   clinicMenuItems;
 
   const handleMenuItemClick = (screen: string) => {
     onNavigate(screen);
@@ -226,7 +260,8 @@ export default function HamburgerMenu({
             >
               {userRole === 'asha' ? t.ashaWorker : 
                userRole === 'community' ? t.communityMember : 
-               t.ranger}
+               userRole === 'ranger' ? t.ranger :
+               t.clinic}
             </Badge>
           </SheetHeader>
 
