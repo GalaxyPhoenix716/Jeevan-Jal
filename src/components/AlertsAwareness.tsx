@@ -1,5 +1,7 @@
-import { ArrowLeft, AlertTriangle, Megaphone, Play, Droplets, Heart, Shield, Utensils } from "lucide-react";
+import React from "react";
+import { ArrowLeft, AlertTriangle, Megaphone, Play, Droplets, Heart, Shield, Utensils, MapPin, Users } from "lucide-react";
 import LanguageToggle from "./LanguageToggle";
+import CommunityHealthMap from "./CommunityHealthMap";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
@@ -23,6 +25,11 @@ const translations = {
     call108: "Call 108",
     highPriority: "High Priority",
     communityWide: "Community Wide",
+    communityMap: "Community Health Map",
+    communityMembers: "Community Members",
+    viewMap: "View Map",
+    hideMap: "Hide Map",
+    mapDescription: "Monitor community health status and high-risk areas in your coverage zone",
     handwashing: {
       title: "Proper Handwashing",
       description: "Wash hands with soap for 20 seconds before eating and after using toilet",
@@ -56,6 +63,11 @@ const translations = {
     call108: "108 पर कॉल करें",
     highPriority: "उच्च प्राथमिकता",
     communityWide: "समुदाय व्यापी",
+    communityMap: "सामुदायिक स्वास्थ्य मानचित्र",
+    communityMembers: "समुदाय के सदस्य",
+    viewMap: "मानचित्र देखें",
+    hideMap: "मानचित्र छुपाएं",
+    mapDescription: "अपने कवरेज क्षेत्र में समुदायिक स्वास्थ्य स्थिति और उच्च जोखिम वाले क्षेत्रों की निगरानी करें",
     handwashing: {
       title: "सही तरीके से हाथ धोना",
       description: "खाने से पहले और शौचालय के बाद 20 सेकंड तक साबुन से हाथ धोएं",
@@ -89,6 +101,11 @@ const translations = {
     call108: "108 ফোন কৰক",
     highPriority: "উচ্চ অগ্ৰাধিকাৰ",
     communityWide: "সমাজ ব্যাপী",
+    communityMap: "সামাজিক স্বাস্থ্য মানচিত্ৰ",
+    communityMembers: "সমাজৰ সদস্যসকল",
+    viewMap: "মানচিত্ৰ চাওক",
+    hideMap: "মানচিত্ৰ লুকুৱাওক",
+    mapDescription: "আপোনাৰ কভাৰেজ এলেকাত সামাজিক স্বাস্থ্যৰ অৱস্থা আৰু উচ্চ আশংকাৰ ক্ষেত্ৰসমূহ নিৰীক্ষণ কৰক",
     handwashing: {
       title: "সঠিক হাত ধোৱা",
       description: "খোৱাৰ আগত আৰু শৌচালয় ব্যৱহাৰৰ পিছত 20 ছেকেণ্ড চাবোনেৰে হাত ধুব",
@@ -122,6 +139,11 @@ const translations = {
     call108: "108 ka rawh",
     highPriority: "Pawimawh ber",
     communityWide: "Khawtlang zau",
+    communityMap: "Khawtlang hriselna damdawi",
+    communityMembers: "Khawtlang mipui",
+    viewMap: "Damdawi en rawh",
+    hideMap: "Damdawi thup rawh",
+    mapDescription: "I kawng chhungah khawtlang hriselna dinhmun leh hlauhawm hmun te enfiah rawh",
     handwashing: {
       title: "Kut duh dan dik",
       description: "Ei hmain leh inhmun hmang hnua kut chu sabun hmangin second 20 sung duh rawh",
@@ -147,6 +169,7 @@ const translations = {
 
 export default function AlertsAwareness({ onBack, language, onLanguageChange }: AlertsAwarenessProps) {
   const t = translations[language as keyof typeof translations] || translations.en;
+  const [showMap, setShowMap] = React.useState(false);
 
   const educationCards = [
     {
@@ -235,6 +258,37 @@ export default function AlertsAwareness({ onBack, language, onLanguageChange }: 
             </div>
           </div>
         </Card>
+
+        {/* Community Members Map Section */}
+        <Card className="p-6 bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-200">
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white flex-shrink-0">
+              <Users className="h-6 w-6" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-bold text-lg text-gray-800 mb-2">
+                {t.communityMembers}
+              </h3>
+              <p className="text-gray-700 mb-4 text-sm leading-relaxed">
+                {t.mapDescription}
+              </p>
+              <Button 
+                onClick={() => setShowMap(!showMap)}
+                className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:opacity-90"
+              >
+                <MapPin className="h-4 w-4 mr-2" />
+                {showMap ? t.hideMap : t.viewMap}
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        {/* Community Health Map */}
+        {showMap && (
+          <div className="space-y-4">
+            <CommunityHealthMap language={language} />
+          </div>
+        )}
 
         {/* Education Title */}
         <div className="flex items-center gap-2">

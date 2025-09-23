@@ -70,12 +70,14 @@ const translations = {
     roles: {
       asha: "आशा कार्यकर्ता",
       community: "समुदायिक सदस्य",
-      ranger: "पानी रेंजर"
+      ranger: "पानी रेंजर",
+      clinic: "स्वास्थ्य क्लिनिक"
     },
     roleDescriptions: {
       asha: "रोगी के लक्षण और स्वास्थ्य डेटा रिकॉर्ड करें",
       community: "सामुदायिक स्वास्थ्य के बारे में जानकार रहें",
-      ranger: "पानी की गुणवत्ता की निगरानी और परीक्षण करें"
+      ranger: "पानी की गुणवत्ता की निगरानी और परीक्षण करें",
+      clinic: "चिकित्सा डेटा अपलोड करें और आशा कार्यकर्ताओं से संपर्क करें"
     },
     phoneHelp: "हम इस नंबर पर सत्यापन कोड भेजेंगे",
     pinHelp: "अपने खाते को सुरक्षित करने के लिए 4-अंकीय PIN चुनें",
@@ -102,12 +104,14 @@ const translations = {
     roles: {
       asha: "আশা কৰ্মী",
       community: "সামাজিক সদস্য",
-      ranger: "পানী ৰেঞ্জাৰ"
+      ranger: "পানী ৰেঞ্জাৰ",
+      clinic: "স্বাস্থ্য ক্লিনিক"
     },
     roleDescriptions: {
       asha: "ৰোগীৰ লক্ষণ আৰু স্বাস্থ্য তথ্য ৰেকৰ্ড কৰক",
       community: "সামাজিক স্বাস্থ্যৰ বিষয়ে অৱগত থাকক",
-      ranger: "পানীৰ গুণগত মান নিৰীক্ষণ আৰু পৰীক্ষা কৰক"
+      ranger: "পানীৰ গুণগত মান নিৰীক্ষণ আৰু পৰীক্ষা কৰক",
+      clinic: "চিকিৎসা তথ্য আপল'ড কৰক আৰু আশা কৰ্মীৰ সৈতে যোগাযোগ কৰক"
     },
     phoneHelp: "আমি এই নম্বৰত সত্যাপন কোড পঠাম",
     pinHelp: "আপোনাৰ একাউণ্ট সুৰক্ষিত কৰিবলৈ ৪-অংকৰ PIN বাছনি কৰক",
@@ -134,12 +138,14 @@ const translations = {
     roles: {
       asha: "ASHA hna thawk tu",
       community: "Khawtlang mi",
-      ranger: "Tui enkawl tu"
+      ranger: "Tui enkawl tu",
+      clinic: "Hriselna clinic"
     },
     roleDescriptions: {
       asha: "Damilotu natna tilang leh hriselna data record rawh",
       community: "Khawtlang hriselna chungchang hriat reng rawh",
-      ranger: "Tui tha dan enfiah leh enchhin rawh"
+      ranger: "Tui tha dan enfiah leh enchhin rawh",
+      clinic: "Medical data upload leh ASHA-te nena inbiak theih rawh"
     },
     phoneHelp: "He number-ah finfiahna code kan thawn ang",
     pinHelp: "I account him nan digit 4 PIN thlang rawh",
@@ -209,6 +215,13 @@ export default function RegistrationScreen({ onBack, onRegister, language, onLan
       description: t.roleDescriptions.ranger,
       icon: Droplets,
       color: "text-blue-600"
+    },
+    {
+      value: "clinic",
+      label: t.roles.clinic,
+      description: t.roleDescriptions.clinic,
+      icon: Building2,
+      color: "text-purple-600"
     }
   ];
 

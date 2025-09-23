@@ -21,6 +21,7 @@ const translations = {
     ashaWorker: "ASHA Worker",
     communityMember: "Community Member",
     ranger: "Water Ranger",
+    healthClinic: "Health Clinic",
     continue: "Continue",
     chooseHint: "Choose your role to access relevant features",
     signIn: "Sign In",
@@ -42,6 +43,7 @@ const translations = {
     ashaWorker: "आशा कार्यकर्ता",
     communityMember: "समुदायिक सदस्य",
     ranger: "जल रेंजर",
+    healthClinic: "स्वास्थ्य क्लिनिक",
     continue: "जारी रखें",
     chooseHint: "प्रासंगिक सुविधाओं तक पहुँचने के लिए अपनी भूमिका चुनें",
     signIn: "साइन इन करें",
@@ -63,6 +65,7 @@ const translations = {
     ashaWorker: "আশা কৰ্মী",
     communityMember: "সমাজৰ সদস্য",
     ranger: "পানী ৰেঞ্জাৰ",
+    healthClinic: "স্বাস্থ্য ক্লিনিক",
     continue: "অব্যাহত ৰাখক",
     chooseHint: "প্ৰাসংগিক সুবিধাসমূহ ব্যৱহাৰৰ বাবে আপোনাৰ ভূমিকা বাছনি কৰক",
     signIn: "ছাইন ইন কৰক",
@@ -84,6 +87,7 @@ const translations = {
     ashaWorker: "ASHA hna thawk tu",
     communityMember: "Khawtlang mi",
     ranger: "Tui Ranger",
+    healthClinic: "Hriselna Clinic",
     continue: "Chhunzawm rawh",
     chooseHint: "A kaihhnawih hman theihna atana i mawhphurhna thlang rawh",
     signIn: "Sign in rawh",
@@ -108,10 +112,10 @@ export default function LoginScreen({ onLogin, onRegister, language, onLanguageC
   const [showPin, setShowPin] = React.useState(false);
   
   const roleDescriptions = {
-    en: { asha: 'Field health worker', community: 'Village resident', ranger: 'Water safety officer' },
-    hi: { asha: 'क्षेत्रीय स्वास्थ्य कार्यकर्ता', community: 'गाँव का निवासी', ranger: 'जल सुरक्षा अधिकारी' },
-    as: { asha: 'ক্ষেত্ৰৰ স্বাস্থ্য কৰ্মী', community: 'গাঁৱৰ বাসিন্দা', ranger: 'পানী নিৰাপত্তা বিষয়া' },
-    lus: { asha: 'Ramchhung hriselna hnathawk tu', community: 'Khawtlang khawpui mi', ranger: 'Tui himna enkawl tu' }
+    en: { asha: 'Field health worker', community: 'Village resident', ranger: 'Water safety officer', clinic: 'Medical facility' },
+    hi: { asha: 'क्षेत्रीय स्वास्थ्य कार्यकर्ता', community: 'गाँव का निवासी', ranger: 'जल सुरक्षा अधिकारी', clinic: 'चिकित्सा सुविधा' },
+    as: { asha: 'ক্ষেত্ৰৰ স্বাস্থ্য কৰ্মী', community: 'গাঁৱৰ বাসিন্দা', ranger: 'পানী নিৰাপত্তা বিষয়া', clinic: 'চিকিৎসা সুবিধা' },
+    lus: { asha: 'Ramchhung hriselna hnathawk tu', community: 'Khawtlang khawpui mi', ranger: 'Tui himna enkawl tu', clinic: 'Hriselna hmun' }
   };
 
   const currentDescriptions = roleDescriptions[language as keyof typeof roleDescriptions] || roleDescriptions.en;
@@ -137,6 +141,13 @@ export default function LoginScreen({ onLogin, onRegister, language, onLanguageC
       icon: Shield,
       description: currentDescriptions.ranger,
       color: 'bg-blue-500 hover:bg-blue-600'
+    },
+    { 
+      id: 'clinic',
+      name: t.healthClinic,
+      icon: Building2,
+      description: currentDescriptions.clinic,
+      color: 'bg-purple-500 hover:bg-purple-600'
     }
   ];
 
